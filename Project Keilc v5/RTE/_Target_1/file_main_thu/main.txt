@@ -1,0 +1,52 @@
+#include "stm32f10x.h"        // thư viện lõi của STM32
+#include "config.h"           // tệp cấu hình ngoại vi
+#include "dht11.h"            // giao tiếp với cảm biến dht11
+#include "eeprom_93c56.h"     // giao tiếp với eeprom qua spi
+#include "lcd_i2c.h"          // giao tiếp với lcd qua i2c
+#include <stdio.h>            // cho spintf
+#include "stm32f10x_conf.h"    // Cấu hình các peripheral của STM32
+
+int main(void) {
+    uint8_t temp, humi, temp_dec, humi_dec;
+    char lcd_buffer[20];
+
+    GPIO_Config();    // cấu hình các chân GP{PIO
+    SPI_Config();     // cấu hình spi
+    I2C_Config();     // cấu hình i2c
+    LCD_Init();       // khởi động màn LCD
+
+    LCD_SetCursor(0, 0);
+    LCD_SendString("BAI TAP LON ");
+    LCD_SetCursor(1, 0);
+    LCD_SendString("NHIET DO DO AM");
+    delay_ms(2000);
+    LCD_SendCommand(0x01);
+
+    while (1) {
+        if (DHT11_ReadData(&temp, &humi, &temp_dec, &humi_dec)) {
+            // ghi vào eeprom
+            EEPROM_WriteByte(0x00, temp);
+            EEPROM_WriteByte(0x01, humi);
+
+            // hiển thị nhiệt độ
+            LCD_SetCursor(0, 0);
+            LCD_SendString("                ");
+            sprintf(lcd_buffer, "Temp: %d.%d C", temp, temp_dec);
+            LCD_SetCursor(0, 0);
+            LCD_SendString(lcd_buffer);
+
+            LCD_SetCursor(1, 0);
+            LCD_SendString("                ");
+            sprintf(lcd_buffer, "Humi: %d.%d %%", humi, humi_dec);
+            LCD_SetCursor(1, 0);
+            LCD_SendString(lcd_buffer);
+        } else {
+            LCD_SetCursor(0, 0);
+            LCD_SendString("Cho mot luc...");
+            LCD_SetCursor(1, 0);
+            LCD_SendString("                ");
+        }
+
+        delay_ms(2000);
+    }
+}

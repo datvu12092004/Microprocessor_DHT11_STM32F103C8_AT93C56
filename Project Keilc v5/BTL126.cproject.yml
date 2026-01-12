@@ -1,0 +1,81 @@
+project:
+  packs:
+    - pack: ARM::CMSIS@^6.1.0
+    - pack: Keil::STM32F1xx_DFP@^2.4.1
+    - pack: ARM::CMSIS-NN@^4.0.0
+    - pack: ARM::CMSIS-DSP@^1.10.1
+  setups:
+    - setup: Options for Target_1
+      add-path:
+        - stm32f10x.h
+        - stm32f10x_conf.h
+        - stm32f10x_gpio.h
+        - stm32f10x_i2c.h
+        - stm32f10x_rcc.h
+        - stm32f10x_spi.h
+        - RTE/_Target_1/stm32f10x_gpio.c
+        - RTE/_Target_1/stm32f10x_i2c.c
+        - RTE/_Target_1/stm32f10x_rcc.c
+        - RTE/_Target_1/stm32f10x_spi.c
+      debug: "on"
+      define:
+        - STM32F10X_MD
+        - USE_STDPERIPH_DRIVER
+      misc:
+        - C:
+            - -std=c99
+          C-CPP:
+            - -fno-rtti
+            - -funsigned-char
+            - -fshort-enums
+            - -fshort-wchar
+            - -ffunction-sections
+            - -Wall
+            - -Wextra
+            - -Wno-packed
+            - -Wno-reserved-id-macro
+            - -Wno-unused-macros
+            - -Wno-documentation-unknown-command
+            - -Wno-documentation
+            - -Wno-license-management
+            - -Wno-parentheses-equality
+          CPP:
+            - -xc++
+            - -std=c++11
+            - -fno-exceptions
+          ASM:
+            - -masm=auto
+          Link:
+            - --map
+            - --load_addr_map_info
+            - --xref
+            - --callgraph
+            - --symbols
+            - --info sizes
+            - --info totals
+            - --info unused
+            - --info veneers
+            - --strict
+            - --summary_stderr
+            - --info summarysizes
+  groups:
+    - group: Source Group 1
+      files:
+        - file: main.c
+        - file: lcd_i2c.c
+        - file: lcd_i2c.h
+        - file: eeprom_93c56.c
+        - file: eeprom_93c56.h
+        - file: dht11.c
+        - file: dht11.h
+        - file: config.c
+        - file: config.h
+        - file: stm32f10x.h
+        - file: C:/Users/tiend/Downloads/stm32f10x_conf.h
+        - file: stm32f10x_gpio.h
+        - file: stm32f10x_rcc.h
+        - file: stm32f10x_spi.h
+        - file: stm32f10x_i2c.h
+  components:
+    - component: ARM::CMSIS:CORE
+    - component: Keil::Device:Startup
